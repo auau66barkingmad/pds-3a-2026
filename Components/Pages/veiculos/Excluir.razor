@@ -1,0 +1,129 @@
+@page "/veiculos/excluir/{Id:int}"
+
+@rendermode InteractiveServer
+
+@inject VeiculoDAO dao
+@inject NavigationManager NavigationManager
+
+<PageTitle>Excluir Veículo</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Excluir Veículo</h2>
+    </div>
+</div>
+
+@if (!veiculoEncontrado)
+{
+    <div class="alert alert-warning">
+
+        Veículo não encontrado.
+
+        <a href="/veiculos" class="alert-link">
+            Voltar para a lista
+        </a>
+
+    </div>
+}
+else
+{
+    @if (!string.IsNullOrEmpty(erro))
+    {
+        <div class="alert alert-danger">
+            @erro
+        </div>
+    }
+
+    <div class="custom-table-card p-4">
+
+        <div class="alert alert-danger">
+            Tem certeza de que deseja excluir este veículo?
+            Esta ação não pode ser desfeita.
+        </div>
+
+        <dl class="row mb-4">
+
+            <dt class="col-sm-3">Placa</dt>
+            <dd class="col-sm-9">@veiculo.Placa</dd>
+
+            <dt class="col-sm-3">Marca</dt>
+            <dd class="col-sm-9">@veiculo.Marca</dd>
+
+            <dt class="col-sm-3">Modelo</dt>
+            <dd class="col-sm-9">@veiculo.Modelo</dd>
+
+            <dt class="col-sm-3">Ano</dt>
+            <dd class="col-sm-9">@veiculo.Ano</dd>
+
+            <dt class="col-sm-3">Cor</dt>
+            <dd class="col-sm-9">@veiculo.Cor</dd>
+
+        </dl>
+
+        <div class="d-flex gap-2">
+
+            <button type="button"
+                    class="btn btn-danger"
+                    @onclick="ConfirmarExclusao">
+
+                <i class="bi bi-trash"></i> Excluir
+
+            </button>
+
+            <a href="/veiculos" class="btn btn-light border">
+                Cancelar
+            </a>
+
+        </div>
+
+    </div>
+}
+
+@code {
+
+    private Veiculo veiculo = new();
+
+    private bool veiculoEncontrado = true;
+
+    private string erro = "";
+
+    [Parameter]
+    public int Id { get; set; }
+
+    // Busca o veículo pelo ID
+    protected override void OnParametersSet()
+    {
+        try
+        {
+            var veiculoCarregado = dao.BuscarPorId(Id);
+
+            veiculoEncontrado = veiculoCarregado is not null;
+
+            if (veiculoCarregado is not null)
+            {
+                veiculo = veiculoCarregado;
+            }
+        }
+        catch
+        {
+            veiculoEncontrado = false;
+        }
+    }
+
+    // Confirma e realiza a exclusão
+    private void ConfirmarExclusao()
+    {
+        try
+        {
+            dao.Excluir(Id);
+
+            NavigationManager.NavigateTo(
+                "/veiculos?mensagem=Ve%C3%ADculo%20exclu%C3%ADdo%20com%20sucesso!");
+        }
+        catch
+        {
+            erro = "Não foi possível excluir o veículo.";
+        }
+    }
+
+}
