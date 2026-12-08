@@ -235,6 +235,10 @@ else
                     "/veiculos?mensagem=Ve%C3%ADculo%20cadastrado%20com%20sucesso!");
             }
         }
+        catch (MySql.Data.MySqlClient.MySqlException ex) when (ex.Number == 1062)
+        {
+            erro = "Já existe um veículo cadastrado com esta placa.";
+        }
         catch
         {
             erro = "Erro ao salvar o veículo. Verifique os dados e tente novamente.";
